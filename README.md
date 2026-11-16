@@ -18,6 +18,7 @@ git clone https://github.com/mehulp/job-copilot.git
 cd job-copilot
 python3 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
 
 python3 -m copilot score --jd data/sample/jd.txt --cv data/sample/cv.json --top 4
 ```

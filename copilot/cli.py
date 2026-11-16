@@ -1,15 +1,27 @@
 import argparse
 import sys
+import json
 from contextlib import closing
 from typing import Optional
 
 from copilot import db
-from copilot.cvdata import cv_to_text
+from copilot.cvdata import cv_to_text, cv_evidence
 from copilot.keywords import extract_keywords
 from copilot.models import STATUSES, Application, Job
 from copilot.scoring import fit_score, format_report
-from copilot.storage import DataFileError, load_json
+from copilot.storage import DataFileError, load_json, save_json
 from copilot.textio import load_text
+from copilot.llm import LLMError
+from copilot.summarise import summarise_jd
+from copilot.extract import extract_requirements, ExtractionError
+from copilot.embeddings import best_matches, coverage
+
+from copilot.rag import suggest
+from copilot.vectorstore import build_index, retrieve
+from copilot.compare import compare_models, format_results
+from copilot.summarise import PROMPT as SUMMARY_PROMPT
+from copilot.summarise import SYSTEM as SUMMARY_SYSTEM
+
 
 DB_PATH = "data/copilot.db"
 
@@ -53,6 +65,67 @@ def build_parser() -> argparse.ArgumentParser:
     status = subparsers.add_parser("status", help="change an application's status")
     status.add_argument("id", type=int, help="application number")
     status.add_argument("new_status", choices=STATUSES)
+
+    summarise = subparsers.add_parser(
+        "summarise", help="summarise a job description with the model"
+    )
+    summarise.add_argument(
+        "--jd", required=True, help="path to the job description (text file)"
+    )
+
+    extract = subparsers.add_parser(
+        "extract", help="extract a job's requirements as JSON"
+    )
+    extract.add_argument(
+        "--jd", required=True, help="path to the job description (text file)"
+    )
+    extract.add_argument("--out", help="save the result to this JSON file")
+
+    semantic = subparsers.add_parser(
+        "semantic", help="match requirements to CV bullets by meaning"
+    )
+    semantic.add_argument(
+        "--requirements", required=True, help="path to a requirements file (JSON)"
+    )
+    semantic.add_argument(
+        "--cv", default="data/cv.json", help="path to your CV (JSON file)"
+    )
+    semantic.add_argument(
+        "--threshold", type=float, default=0.6, help="similarity that counts as a match"
+    )
+
+    index = subparsers.add_parser("index", help="build a search index of your stories")
+    index.add_argument(
+        "--stories", default="data/stories.json", help="path to your stories (JSON file)"
+    )
+    index.add_argument(
+        "--out", default="data/story_index.json", help="where to save the index"
+    )
+
+    match = subparsers.add_parser(
+        "match-stories", help="find your best stories for a job"
+    )
+    match.add_argument(
+        "--requirements", required=True, help="path to a requirements file (JSON)"
+    )
+    match.add_argument(
+        "--index", default="data/story_index.json", help="path to the story index"
+    )
+    match.add_argument("--top", type=int, default=3, help="how many stories to show")
+    match.add_argument(
+        "--explain", action="store_true", help="ask the model how to use each story"
+    )
+
+    compare = subparsers.add_parser("compare", help="run one task on several models")
+    compare.add_argument(
+        "--jd", required=True, help="path to the job description (text file)"
+    )
+    compare.add_argument(
+        "--models",
+        nargs="+",
+        default=["claude-haiku-5-5", "claude-sonnet-5-5"],
+        help="the models to compare",
+    )
 
     return parser
 
@@ -106,6 +179,58 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_summarise(args: argparse.Namespace) -> int:
+    reply = summarise_jd(load_text(args.jd))
+    print(reply.text)
+    print(f"\n(tokens: {reply.input_tokens} in, {reply.output_tokens} out)")
+    return 0
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    data = extract_requirements(load_text(args.jd))
+    if args.out:
+        save_json(data, args.out)
+        print(f"Saved the requirements to {args.out}")
+    else:
+        print(json.dumps(data, indent=2))
+    return 0
+
+def cmd_semantic(args: argparse.Namespace) -> int:
+    requirements = load_json(args.requirements)["must_have"]
+    evidence = cv_evidence(load_json(args.cv))
+    matches = best_matches(requirements, evidence)
+    for match in matches:
+        print(f"{match.score:.2f}  {match.requirement}")
+        print(f"      best match: {match.evidence}")
+    share = coverage(matches, threshold=args.threshold)
+    print(f"\nCovered at {args.threshold}: {share:.0%} of the must-haves")
+    return 0
+
+# 9. a new function, above main
+def cmd_index(args: argparse.Namespace) -> int:
+    index = build_index(load_json(args.stories))
+    save_json(index, args.out)
+    print(f"Indexed {len(index)} stories into {args.out}")
+    return 0
+
+# 10. a new function, above main
+def cmd_match_stories(args: argparse.Namespace) -> int:
+    requirements = load_json(args.requirements)["must_have"]
+    index = load_json(args.index)
+    hits = retrieve("\n".join(requirements), index, k=args.top)
+    for hit in hits:
+        print(f"{hit.score:.2f}  {hit.title}  [{hit.id}]")
+    if args.explain:
+        reply = suggest(requirements, hits)
+        print("\n" + reply.text)
+        print(f"\n(tokens: {reply.input_tokens} in, {reply.output_tokens} out)")
+    return 0
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    prompt = SUMMARY_PROMPT.replace("<<JD>>", load_text(args.jd))
+    results = compare_models(prompt, args.models, system=SUMMARY_SYSTEM, max_tokens=1500)
+    print(format_results(results))
+    return 0
+
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     commands = {
@@ -114,6 +239,12 @@ def main(argv: Optional[list[str]] = None) -> int:
         "add": cmd_add,
         "list": cmd_list,
         "status": cmd_status,
+        "summarise": cmd_summarise,
+        "extract": cmd_extract,
+        "semantic": cmd_semantic,
+        "index": cmd_index,
+        "match-stories": cmd_match_stories,
+        "compare": cmd_compare,
     }
     try:
         return commands[args.command](args)
@@ -122,5 +253,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     except DataFileError as err:
         print(f"Error: {err}", file=sys.stderr)
     except db.ApplicationNotFound as err:
+        print(f"Error: {err}", file=sys.stderr)
+    except (LLMError, ExtractionError) as err:
         print(f"Error: {err}", file=sys.stderr)
     return 1
