@@ -21,13 +21,6 @@ def data_file(path: str) -> str:
 
 def score_fit_tool(jd_path: str) -> dict:
     """Keyword fit between the CV and a job description."""
-    # TODO 10: read the job description and the CV, find the keywords of each, and call fit_score.
-    #   Return a dictionary with "fit_percent" (the score) and "missing_keywords"
-    #   (the missing words, in alphabetical order, at most 40).
-    #   Hint 1: you wrote exactly this in cmd_score. sorted(missing)[:40] gives the first 40.
-    #   Sample input:  score_fit_tool("data/sample/jd.txt")   (with the sample CV)
-    #   Sample output: {"fit_percent": 14, "missing_keywords": ["accountable", "apis", "applications", ...]}
-    #     (40 words in all)
     jd_text = load_text(data_file(jd_path))
     cv_text = cv_to_text(load_json(CV_PATH))
     jd_keywords = extract_keywords(jd_text)
@@ -38,14 +31,6 @@ def score_fit_tool(jd_path: str) -> dict:
 
 def best_stories_tool(jd_path: str, top: int = 3) -> list[dict]:
     """The stories that are closest in meaning to a job description."""
-    # TODO 11: load the story index, retrieve with the whole job description as the query, and
-    #   return a list of small dictionaries, each with the story's id, its title, and its
-    #   score rounded to 2 decimals.
-    #   Hint 1: you wrote retrieve in step 11. round(hit.score, 2) rounds a number.
-    #   Sample input:  best_stories_tool("data/jd.txt", top=2)
-    #   Sample output: [{"id": "druva-release-turnaround", "title": "Making release handovers predictable at Druva", "score": 0.71},
-    #                   {"id": "druva-config-driven-onboarding", "title": "Making workload onboarding configuration-driven", "score": 0.66}]
-    #     (your scores will differ)
     index = load_json(INDEX_PATH)
     jd_text = load_text(data_file(jd_path))
     hits = retrieve(jd_text, index, k=top)
@@ -74,13 +59,6 @@ TOOLS = [
             "required": ["jd_path"],
         },
     },
-    # TODO 12: add the descriptions of best_stories and list_cv_bullets, in the same shape.
-    #   Hint 1: "name" must match the key in REGISTRY. "input_schema" lists the arguments in
-    #   "properties", and the ones that must be present in "required". A tool with no arguments
-    #   has "properties": {}.
-    #   Sample (list_cv_bullets, which has no arguments):
-    #     {"name": "list_cv_bullets", "description": "List every experience bullet in the CV.",
-    #      "input_schema": {"type": "object", "properties": {}}}
     {
         "name": "best_stories",
         "description": "Find the stories that are closest in meaning to a job description. Returns a list of stories with their id, title, and score.",

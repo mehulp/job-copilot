@@ -263,14 +263,12 @@ def cmd_semantic(args: argparse.Namespace) -> int:
     print(f"\nCovered at {args.threshold}: {share:.0%} of the must-haves")
     return 0
 
-# 9. a new function, above main
 def cmd_index(args: argparse.Namespace) -> int:
     index = build_index(load_json(args.stories))
     save_json(index, args.out)
     print(f"Indexed {len(index)} stories into {args.out}")
     return 0
 
-# 10. a new function, above main
 def cmd_match_stories(args: argparse.Namespace) -> int:
     requirements = load_json(args.requirements)["must_have"]
     index = load_json(args.index)
