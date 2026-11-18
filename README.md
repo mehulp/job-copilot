@@ -208,24 +208,22 @@ grounding check; try the MCP server in a real client.
 
 ## How I built it
 
-<!-- The numbering of these 16 steps is inferred from the code and file dates, not from a record. Confirm before publishing. -->
-
-1. Keyword extraction and a fit score (`keywords.py`, `scoring.py`).
-2. CV and story data as JSON, with clear errors for bad files (`storage.py`, `cvdata.py`).
-3. A command-line interface (`cli.py`).
-4. A SQLite application tracker (`models.py`, `db.py`).
-5. One wrapper for model calls, with readable errors (`llm.py`).
-6. Job-description summaries with the model (`summarise.py`).
-7. Structured extraction: JSON from the model, validated, with a retry (`extract.py`).
-8. Embeddings and cosine similarity, with a local model (`embeddings.py`).
-9. Semantic matching of requirements to CV bullets, with a coverage score (`semantic`).
-10. A searchable story index (`vectorstore.py`, `index`).
-11. Retrieval of the best stories for a job (`retrieve`, `match-stories`).
-12. Retrieval-augmented advice, and side-by-side model comparison (`rag.py`, `compare.py`).
-13. A tool-using agent loop with three tools (`agent.py`, `tools.py`).
-14. The same tools as an MCP server (`mcp_server.py`).
-15. Evals and guardrails: golden set, grounding check, path guard, redaction (`evals.py`).
-16. Cost control: a price list, task routing and an answer cache (`cost.py`).
+1. Python basics: project setup and keyword fit checker.
+2. Functions and modules: split into a package.
+3. Files and JSON: CV and stories as data.
+4. Classes: Job and Application.
+5. Errors and command-line arguments: the CLI.
+6. Persistence: SQLite tracker.
+7. Git and README: publish week 1.
+8. First LLM call: summarise a job description.
+9. Structured output: extract requirements as JSON.
+10. Embeddings: semantic fit score.
+11. Vector search and RAG: retrieve best stories.
+12. Compare two models.
+13. Tool use and agent.
+14. MCP server.
+15. Evaluations and guardrails.
+16. Cost, caching and routing.
 
 Then the polish: offline tests, CI, a one-command demo, and metrics. Design choices are in
 [docs/DECISIONS.md](docs/DECISIONS.md). A timed demo script is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
