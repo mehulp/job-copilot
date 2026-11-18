@@ -9,3 +9,8 @@ __pycache__/
 # Personal data: keep only the sample files
 data/*
 !data/sample/
+# Tests, tooling and Windows download markers
+.pytest_cache/
+.coverage
+htmlcov/
+*:Zone.Identifier
