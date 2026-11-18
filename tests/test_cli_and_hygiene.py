@@ -72,6 +72,12 @@ def test_only_sample_data_is_tracked():
             assert path.startswith("data/sample/"), path
 
 
+def test_env_example_has_only_the_variable_name():
+    """The example shows which setting to make, with nothing filled in."""
+    assert (ROOT / ".env.example").read_text() == "ANTHROPIC_API_KEY=\n"
+    assert ".env.example" in tracked_files()  # unlike .env, it is meant to be in git
+
+
 def test_no_api_key_is_tracked():
     key_shape = re.compile("sk-" + "ant-[A-Za-z0-9_-]{20,}")
     for path in tracked_files():

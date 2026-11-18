@@ -31,6 +31,15 @@ pip install -r requirements-dev.txt
 python3 -m pytest
 ```
 
+To use the commands that call the model (`summarise`, `extract`, `compare`, `agent`, `--live`), add your API key.
+`.env.example` shows the one setting needed. Copy it, then type your key after the `=`:
+
+```bash
+cp .env.example .env
+```
+
+`.env` is git-ignored, so the key stays on your machine. `.env.example` holds only the name, never a value.
+
 ## What the demo shows
 
 `python3 -m copilot demo` runs six labelled steps. This is the real output, trimmed with `...`:
@@ -166,7 +175,8 @@ All commands: `python3 -m copilot <command>`. Run `python3 -m copilot <command> 
 
 The MCP server runs with `python3 -m copilot.mcp_server`.
 
-Commands that need a key read `ANTHROPIC_API_KEY` from a `.env` file, which is git-ignored. The local embedding
+Commands that need a key read `ANTHROPIC_API_KEY` from a `.env` file, which is git-ignored (start from
+`.env.example`, see the quickstart). The local embedding
 model (`BAAI/bge-small-en-v1.5`) downloads the first time it is used.
 
 ## Limits and next steps
