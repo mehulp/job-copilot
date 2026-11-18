@@ -86,7 +86,7 @@ def validate_requirements(data: dict) -> dict:
     return data
 
 
-def extract_requirements(jd_text: str, retries: int = 1) -> dict:
+def extract_requirements(jd_text: str, retries: int = 1, ask_fn=ask) -> dict:
     """Ask the model for the job's requirements, retrying if the reply is unusable."""
     # TODO 9: put jd_text into PROMPT in place of <<JD>>
     #   Hint 1: you did the same in summarise.py.
@@ -96,7 +96,7 @@ def extract_requirements(jd_text: str, retries: int = 1) -> dict:
     #   and return the result as soon as one attempt works
     #   Hint 1: a for loop over range(retries + 1), with try and except ExtractionError inside.
     for _ in range(retries + 1):
-        reply = ask(prompt, system=SYSTEM, max_tokens=4000)
+        reply = ask_fn(prompt, system=SYSTEM, max_tokens=4000)
         try:
             return validate_requirements(parse_json_reply(reply.text))
         except ExtractionError as err:
