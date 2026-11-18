@@ -186,8 +186,8 @@ model (`BAAI/bge-small-en-v1.5`) downloads the first time it is used.
 - **The thresholds are uncalibrated.** 0.6 for the real embedding model and 0.25 for the stand-in were chosen by
   hand, from very little data.
 - **Small samples.** One CV, five stories, four golden cases.
-- **Two early scripts predate the CLI.** `fit_score.py` and `try_models.py` read private files, and
-  `fit_score.py` is out of date (it imports a function that no longer exists). The `check*.py` and `try_*.py`
+- **Two early scripts predate the CLI.** `show_stories.py` and `try_models.py` read private files. (A third
+  early script was removed: the `score` command does the same thing.) The `check*.py` and `try_*.py`
   scripts that use only fakes or sample data still run, and their checks are now tests.
 
 Next steps worth doing: more golden cases and a calibrated cut; search per requirement; route and cache every
