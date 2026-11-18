@@ -64,6 +64,10 @@ def ask(
         max_tokens=max_tokens,
         model=model,
     )
+    # A reply that hit the limit is cut off mid-sentence. The model's hidden thinking counts toward
+    # max_tokens too, so a small limit can cut off even a short visible answer.
+    if message.stop_reason == "max_tokens":
+        raise LLMError(f"The reply was cut off at max_tokens={max_tokens}. Try a higher max_tokens.")
     text = "".join(block.text for block in message.content if block.type == "text")
     return Reply(
         text=text,
