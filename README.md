@@ -148,7 +148,7 @@ results, not benchmarks.**
 | Estimated cost of one demo run if run live | about $0.0065 (2,756 tokens in, 894 out; estimated at 4 characters per token; haiku for the text calls, sonnet for the agent) |
 | Grounding check on the agent's answer | passes: every number comes from the CV or a tool result |
 | Time for one offline demo run | about 20 ms on one machine, one run (replay and local computation only, no model time) |
-| Tests | 130 offline tests, plus 1 slow test that runs the MCP client over real stdio |
+| Tests | 137 offline tests, plus 1 slow test that runs the MCP client over real stdio |
 
 The failing golden case is kept as it is. It is an open question about the label or the scorer, and moving the
 cut to make it pass would only change the yardstick.

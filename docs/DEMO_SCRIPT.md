@@ -74,7 +74,7 @@ are sample-data numbers, not benchmarks."
 ### 2:40 to 3:00: close
 
 **Say:** "The same tools are also available over MCP, so any compatible assistant can use them, and the
-path guard applies there too. There are 130 automated tests that run with no API key, and CI runs them on
+path guard applies there too. There are 137 automated tests that run with no API key, and CI runs them on
 every push. Next I would add more golden cases, search per requirement, and route and cache every command.
 Happy to go deeper on any part."
 
