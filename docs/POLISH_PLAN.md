@@ -30,7 +30,8 @@ Notes, not blockers:
 3. Several older scripts read the real, ignored files: `try_models.py`, `fit_score.py` (already broken:
    it imports `load_json_file`, which does not exist) and, through the MCP server, `check14_client.py`.
    I did not run them. The new tests and the demo use `data/sample/` only.
-   (Update: `fit_score.py` was later removed, because the `score` command does the same thing.)
+   (Update: `fit_score.py` was later removed, because the `score` command does the same thing, and
+   `show_stories.py` and `try_models.py` now read `data/sample/`.)
 
 ## Starting point
 
