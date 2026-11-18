@@ -1,0 +1,25 @@
+{
+    "cv": "lead engineers release python aws kubernetes",
+    "cases": [
+        {
+            "name": "clear match",
+            "jd": "python aws kubernetes release",
+            "expected": "strong"
+        },
+        {
+            "name": "half match",
+            "jd": "python aws golang terraform",
+            "expected": "partial"
+        },
+        {
+            "name": "no match",
+            "jd": "marketing sales design",
+            "expected": "weak"
+        },
+        {
+            "name": "thin overlap",
+            "jd": "python go rust java",
+            "expected": "partial"
+        }
+    ]
+}

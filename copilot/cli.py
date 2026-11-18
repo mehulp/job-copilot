@@ -22,6 +22,9 @@ from copilot.compare import compare_models, format_results
 from copilot.summarise import PROMPT as SUMMARY_PROMPT
 from copilot.summarise import SYSTEM as SUMMARY_SYSTEM
 
+from copilot.agent import AgentError, run_agent
+from copilot.evals import run_fit_eval
+from copilot.tools import REGISTRY, TOOLS
 
 DB_PATH = "data/copilot.db"
 
@@ -125,6 +128,25 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="+",
         default=["claude-haiku-5-5", "claude-sonnet-5-5"],
         help="the models to compare",
+    )
+
+    agent = subparsers.add_parser(
+        "agent", help="let the model use tools to prepare an application"
+    )
+    agent.add_argument(
+        "--jd", required=True, help="path to the job description (text file)"
+    )
+    agent.add_argument(
+        "--max-steps", type=int, default=6, help="the most steps the agent may take"
+    )
+
+    evaluate = subparsers.add_parser(
+        "eval", help="check the fit scorer against hand-labelled job descriptions"
+    )
+    evaluate.add_argument(
+        "--golden",
+        default="data/sample/golden_fit.json",
+        help="path to the golden cases (JSON file)",
     )
 
     return parser
@@ -231,6 +253,34 @@ def cmd_compare(args: argparse.Namespace) -> int:
     print(format_results(results))
     return 0
 
+def cmd_agent(args: argparse.Namespace) -> int:
+    goal = (
+        f"Prepare me for the job described in {args.jd}. Check how well my CV fits, "
+        "find my best stories, and list my CV bullets. Then give me: (1) the fit and "
+        "the biggest gaps, (2) the three stories to prepare, (3) up to three CV bullets "
+        "reworded for this job, using only facts that are already in the bullets, and "
+        "(4) a four-line outreach message to a recruiter."
+    )
+    result = run_agent(goal, REGISTRY, TOOLS, max_steps=args.max_steps)
+    print(result.text)
+    print(f"\n({result.steps} steps, tokens: {result.input_tokens} in, {result.output_tokens} out)")
+    return 0
+
+def keyword_scorer(jd: str, cv: str) -> float:
+    """The real fit scorer: the percent of JD keywords that also appear in the CV."""
+    score, _matched, _missing = fit_score(extract_keywords(jd), extract_keywords(cv))
+    return score
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    data = load_json(args.golden)
+    report = run_fit_eval(data["cv"], data["cases"], keyword_scorer)
+    print(f"fit eval: {report.passed}/{report.total} passed ({report.rate:.0%})")
+    for line in report.failures:
+        print("  FAIL", line)
+    return 0 if not report.failures else 1
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     commands = {
@@ -245,6 +295,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "index": cmd_index,
         "match-stories": cmd_match_stories,
         "compare": cmd_compare,
+        "agent": cmd_agent,
+        "eval": cmd_eval,
     }
     try:
         return commands[args.command](args)
@@ -254,6 +306,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"Error: {err}", file=sys.stderr)
     except db.ApplicationNotFound as err:
         print(f"Error: {err}", file=sys.stderr)
-    except (LLMError, ExtractionError) as err:
+    except (LLMError, ExtractionError, AgentError) as err:
         print(f"Error: {err}", file=sys.stderr)
     return 1

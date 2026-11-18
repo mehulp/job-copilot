@@ -11,7 +11,7 @@ DEFAULT_MAX_TOKENS = 1000
 
 
 class LLMError(Exception):
-    """Raised when there is an error interacting with the LLM."""
+    """Raised when the language model cannot be called or its reply is unusable."""
 
 
 @dataclass
@@ -21,27 +21,26 @@ class Reply:
     output_tokens: int
 
 
-def ask(
-    user: str,
+def call_model(
+    messages: list[dict],
     system: str = "",
-    model: str = MODEL,
+    tools: list[dict] | None = None,
     max_tokens: int = DEFAULT_MAX_TOKENS,
-) -> Reply:
-    """Send one message to the model and return its reply with the token counts."""
+    model: str = MODEL,
+):
+    """Send a whole conversation to the model, and return its raw reply."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise LLMError("ANTHROPIC_API_KEY is not set in the environment. Put it in the .env file.")
+        raise LLMError("ANTHROPIC_API_KEY is not set. Put it in the .env file.")
 
-    request = {
-        "model": model,
-        "max_tokens": max_tokens,
-        "messages": [{"role": "user", "content": user}],
-    }
+    request = {"model": model, "max_tokens": max_tokens, "messages": messages}
     if system:
         request["system"] = system
+    if tools:
+        request["tools"] = tools
 
-    client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    client = anthropic.Anthropic()
     try:
-        message = client.messages.create(**request)
+        return client.messages.create(**request)
     except anthropic.APIConnectionError as err:
         raise LLMError("Could not reach the API. Check your internet connection.") from err
     except anthropic.AuthenticationError as err:
@@ -51,17 +50,21 @@ def ask(
     except anthropic.APIStatusError as err:
         raise LLMError(f"The API returned an error (status {err.status_code}).") from err
 
-    if message.stop_reason == "max_tokens":
-        raise LLMError(
-            f"The reply was cut off at max_tokens={max_tokens}. Try a higher max_tokens."
-        )
 
+def ask(
+    user: str,
+    system: str = "",
+    max_tokens: int = DEFAULT_MAX_TOKENS,
+    model: str = MODEL,
+) -> Reply:
+    """Send one message to the model and return its reply with the token counts."""
+    message = call_model(
+        [{"role": "user", "content": user}],
+        system=system,
+        max_tokens=max_tokens,
+        model=model,
+    )
     text = "".join(block.text for block in message.content if block.type == "text")
-    if not text:
-        raise LLMError(
-            f"The model returned no text (stop reason: {message.stop_reason}). "
-            "Try a higher max_tokens."
-        )
     return Reply(
         text=text,
         input_tokens=message.usage.input_tokens,
