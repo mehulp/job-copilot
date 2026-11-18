@@ -1,0 +1,78 @@
+[
+    {
+        "id": "sample-release-turnaround",
+        "title": "Making release handover predictable",
+        "themes": ["delivery", "ownership"],
+        "situation": "Releases were often late and teams were chasing each other for merges.",
+        "task": "Make handover on time predictable without heavy process.",
+        "actions": [
+            "Gave teams ownership of their own deadlines.",
+            "Built a simple dashboard for progress and risk."
+        ],
+        "result": "On-time handover rose from 60% to 90%.",
+        "numbers": ["60% to 90% on-time"],
+        "reflection": "",
+        "follow_ups": ["How did you get teams to own their deadlines?"]
+    },
+    {
+        "id": "sample-config-onboarding",
+        "title": "Making service onboarding configuration-driven",
+        "themes": ["platform", "scale"],
+        "situation": "Every new service took about three weeks to onboard onto the shared platform, with a lot of manual steps.",
+        "task": "Cut the effort so product teams could onboard on their own.",
+        "actions": [
+            "Replaced the manual steps with a configuration file the platform reads.",
+            "Wrote a short guide and ran a session with the product teams."
+        ],
+        "result": "Onboarding dropped from 3 weeks to 1.",
+        "numbers": ["3 weeks to 1"],
+        "reflection": "",
+        "follow_ups": ["What did you leave out of the first version?"]
+    },
+    {
+        "id": "sample-growing-senior-engineer",
+        "title": "Helping a senior engineer step up to staff level",
+        "themes": ["people", "mentoring"],
+        "situation": "A strong senior engineer kept solving problems alone and was not yet seen as a leader across teams.",
+        "task": "Prepare the engineer for a staff role with a clear, fair plan.",
+        "actions": [
+            "Agreed with my director what 'ready' meant, in writing.",
+            "Gave the engineer a cross-team project and coached on saying no.",
+            "Made sure leadership saw the results."
+        ],
+        "result": "The engineer was promoted to staff.",
+        "numbers": [],
+        "reflection": "Clear criteria agreed early made the later conversations easy.",
+        "follow_ups": ["What did you do when the engineer disagreed with the plan?"]
+    },
+    {
+        "id": "sample-security-audit",
+        "title": "Passing a security audit without freezing delivery",
+        "themes": ["compliance", "delivery"],
+        "situation": "An enterprise customer required a security and compliance audit while the roadmap was already full.",
+        "task": "Meet the audit requirements without stopping feature work.",
+        "actions": [
+            "Listed the required controls and mapped each to a team owner.",
+            "Folded the vulnerability fixes into the normal sprint plan."
+        ],
+        "result": "The audit passed and the roadmap slipped by only a few days.",
+        "numbers": [],
+        "reflection": "Owners per control mattered more than a big audit push.",
+        "follow_ups": ["How did you decide what could wait?"]
+    },
+    {
+        "id": "sample-team-conflict",
+        "title": "Handling friction between two senior engineers",
+        "themes": ["people", "conflict"],
+        "situation": "Two senior engineers disagreed about who owned a shared component, and reviews were turning tense.",
+        "task": "Restore trust and settle ownership without taking sides.",
+        "actions": [
+            "Spoke to each of them separately before any group conversation.",
+            "Wrote down the component's ownership in the team charter and reviewed it with both."
+        ],
+        "result": "Reviews calmed down and both engineers kept contributing.",
+        "numbers": [],
+        "reflection": "",
+        "follow_ups": ["What would you do if it happened again?"]
+    }
+]

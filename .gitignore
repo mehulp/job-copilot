@@ -14,3 +14,5 @@ data/*
 .coverage
 htmlcov/
 *:Zone.Identifier
+# Index built from the sample stories on demand (the local embedding model makes it)
+data/sample/story_index.json

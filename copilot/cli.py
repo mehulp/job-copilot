@@ -23,7 +23,9 @@ from copilot.summarise import PROMPT as SUMMARY_PROMPT
 from copilot.summarise import SYSTEM as SUMMARY_SYSTEM
 
 from copilot.agent import AgentError, run_agent
+from copilot.demo import make_backend, run_demo, run_guardrails
 from copilot.evals import run_fit_eval
+from copilot.metrics import collect, format_metrics
 from copilot.tools import REGISTRY, TOOLS
 
 DB_PATH = "data/copilot.db"
@@ -147,6 +149,40 @@ def build_parser() -> argparse.ArgumentParser:
         "--golden",
         default="data/sample/golden_fit.json",
         help="path to the golden cases (JSON file)",
+    )
+
+    demo = subparsers.add_parser(
+        "demo", help="run the whole copilot on sample data (offline by default)"
+    )
+    demo.add_argument("--jd", default="data/sample/jd.txt", help="job description (text file)")
+    demo.add_argument("--cv", default="data/sample/cv.json", help="CV (JSON file)")
+    demo.add_argument("--stories", default="data/sample/demo_stories.json", help="stories (JSON file)")
+    demo.add_argument(
+        "--recording", default="data/sample/demo_recording.json", help="recorded sample answers (JSON file)"
+    )
+    mode = demo.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true", help="replay recorded answers (the default)")
+    mode.add_argument("--live", action="store_true", help="call the real model (needs ANTHROPIC_API_KEY)")
+    demo.add_argument(
+        "--embeddings",
+        choices=("standin", "local"),
+        help="standin: no download (offline default). local: the real embedding model (live default)",
+    )
+    demo.add_argument("--threshold", type=float, help="similarity that counts as covered")
+    demo.add_argument("--max-steps", type=int, default=6, help="most agent turns")
+    demo.add_argument(
+        "--guardrails", action="store_true", help="show the guardrails working instead of the demo"
+    )
+
+    metrics = subparsers.add_parser(
+        "metrics", help="golden-set pass rate, cost and latency of one offline demo run"
+    )
+    metrics.add_argument("--golden", default="data/sample/golden_fit.json", help="golden cases (JSON file)")
+    metrics.add_argument("--jd", default="data/sample/jd.txt", help="job description (text file)")
+    metrics.add_argument("--cv", default="data/sample/cv.json", help="CV (JSON file)")
+    metrics.add_argument("--stories", default="data/sample/demo_stories.json", help="stories (JSON file)")
+    metrics.add_argument(
+        "--recording", default="data/sample/demo_recording.json", help="recorded sample answers (JSON file)"
     )
 
     return parser
@@ -281,6 +317,25 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0 if not report.failures else 1
 
 
+def cmd_demo(args: argparse.Namespace) -> int:
+    if args.guardrails:
+        run_guardrails()
+        return 0
+    backend, notice = make_backend(args.live, args.embeddings, args.recording, args.jd)
+    if notice:
+        print(notice)
+    run_demo(args.jd, args.cv, args.stories, backend, threshold=args.threshold, max_steps=args.max_steps)
+    return 0
+
+
+def cmd_metrics(args: argparse.Namespace) -> int:
+    eval_report, demo_report = collect(
+        args.golden, args.jd, args.cv, args.stories, args.recording, scorer=keyword_scorer
+    )
+    print(format_metrics(eval_report, demo_report))
+    return 0
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     commands = {
@@ -297,6 +352,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "compare": cmd_compare,
         "agent": cmd_agent,
         "eval": cmd_eval,
+        "demo": cmd_demo,
+        "metrics": cmd_metrics,
     }
     try:
         return commands[args.command](args)
