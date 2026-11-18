@@ -12,9 +12,14 @@ from copilot.vectorstore import Hit
 # --- the path guard in front of the tools
 
 @pytest.mark.parametrize("bad", ["../.env", ".env", "data/../.env", "/etc/passwd", "data/../copilot/llm.py"])
-def test_tools_refuse_paths_outside_data(bad):
+def test_tools_refuse_paths_outside_data(bad, monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="not inside root"):
         data_file(bad)
+    # best_stories loads the story index before it checks the path, so give it one (the real
+    # index is a local, untracked file that a fresh checkout does not have).
+    index = tmp_path / "index.json"
+    index.write_text("[]")
+    monkeypatch.setattr(tools, "INDEX_PATH", str(index))
     # Through the agent, the refusal reaches the model as an error it can read, and nothing is read.
     for name in ("score_fit", "best_stories"):
         result = json.loads(run_tool(name, {"jd_path": bad}, REGISTRY))
