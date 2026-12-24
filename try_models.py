@@ -5,7 +5,7 @@ job = Job(
     company="Example Corp",
     title="Software Engineer",
     location="San Francisco, CA",
-    description=load_text("data/jd.txt"),
+    description=load_text("data/sample/jd.txt"),
  )
 
 app = Application(job=job)

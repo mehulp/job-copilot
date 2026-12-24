@@ -1,3 +1,5 @@
+> **This is an ideas note and is not part of the project.** Nothing here is built, and no code in the repo uses it.
+
 # Simulating embedding-model training from scratch
 
 Status: ideas only. Nothing has been built yet. We will come back to this.

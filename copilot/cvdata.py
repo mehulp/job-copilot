@@ -11,8 +11,6 @@ def cv_to_text(cv:dict) -> str:
 
 def cv_evidence(cv: dict) -> list[str]:
     """Return the CV's experience bullets as a list of separate lines."""
-    # TODO 11: collect every bullet from every job in cv["experience"] into one flat list
-    #   Hint 1: a list comprehension with two for clauses: first over the jobs, then over each job's bullets.
     return [
         bullet
         for job in cv.get("experience", [])
